@@ -4,22 +4,20 @@ namespace App\Http\Controllers;
 
 use App\Models\Budget;
 use App\Models\Category;
-use App\Models\Transaction;
+use App\Services\BudgetSpendingCalculator;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 class BudgetController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, BudgetSpendingCalculator $spendingCalculator)
     {
         $userId = $request->user()->id;
-        $budgets = Budget::with('category')->where('user_id', $userId)->latest()->get()->map(function ($budget) use ($userId) {
-            $spent = Transaction::where('user_id', $userId)->where('type', 'expense')
-                ->whereBetween('transaction_date', [$budget->start_date, $budget->end_date])
-                ->when($budget->category_id, fn ($q) => $q->where('category_id', $budget->category_id))->sum('amount');
-            $budget->spent = (float) $spent;
+        $budgets = Budget::with('category')->where('user_id', $userId)->latest()->get();
+        $spentByBudget = $spendingCalculator->totals($budgets, $userId);
+        $budgets->each(function ($budget) use ($spentByBudget) {
+            $budget->spent = (float) ($spentByBudget[$budget->id] ?? '0.00');
             $budget->percentage = (float) $budget->amount > 0 ? round($budget->spent / (float) $budget->amount * 100, 1) : 0;
-            return $budget;
         });
         $categories = Category::where(fn ($q) => $q->whereNull('user_id')->orWhere('user_id', $userId))->where('type', 'expense')->get();
         return view('budgets.index', compact('budgets', 'categories'));

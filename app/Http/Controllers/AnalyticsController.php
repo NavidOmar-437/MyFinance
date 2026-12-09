@@ -32,10 +32,13 @@ class AnalyticsController extends Controller
             ->groupBy(fn ($transaction) => $transaction->category->name ?? 'Tanpa kategori')
             ->map(fn ($items) => (float) $items->sum('amount'));
 
+        $transactionsByDate = $transactions->groupBy(
+            fn ($transaction) => $transaction->transaction_date->toDateString(),
+        );
         $daily = [];
         $cursor = $start->copy();
         while ($cursor->lte($end)) {
-            $day = $transactions->filter(fn ($transaction) => $transaction->transaction_date->isSameDay($cursor));
+            $day = $transactionsByDate->get($cursor->toDateString(), collect());
             $daily[] = [
                 'label' => $cursor->format('d/m'),
                 'income' => (float) $day->where('type', 'income')->sum('amount'),

@@ -14,7 +14,7 @@ class DebtController extends Controller
     public function index(Request $request)
     {
         $userId=$request->user()->id;
-        $debts=Debt::with('payments')->where('user_id',$userId)->latest()->get();
+        $debts=Debt::where('user_id',$userId)->latest()->get();
         $bills=Bill::where('user_id',$userId)->latest('due_date')->get();
         return view('debts.index',compact('debts','bills'));
     }

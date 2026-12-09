@@ -7,12 +7,13 @@ use App\Models\Account;
 use App\Models\Budget;
 use App\Models\SavingsGoal;
 use App\Models\Transaction;
+use App\Services\BudgetSpendingCalculator;
 use Carbon\Carbon;
 use Brick\Math\BigDecimal;
 
 class DashboardController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, BudgetSpendingCalculator $spendingCalculator)
     {
         $user = $request->user();
         $start = Carbon::now()->startOfMonth();
@@ -32,26 +33,28 @@ class DashboardController extends Controller
             ->whereDate('start_date', '<=', $end)
             ->whereDate('end_date', '>=', $start)
             ->get();
+        $spentByBudget = $spendingCalculator->totals(
+            $activeBudgets,
+            $user->id,
+            $start->toDateString(),
+            $end->toDateString(),
+        );
         $remainingBudget = BigDecimal::of('0.00');
         foreach ($activeBudgets as $budget) {
-            $periodStart = max($budget->start_date->toDateString(), $start->toDateString());
-            $periodEnd = min($budget->end_date->toDateString(), $end->toDateString());
-            $spent = Transaction::where('user_id', $user->id)
-                ->where('type', 'expense')
-                ->whereBetween('transaction_date', [$periodStart, $periodEnd])
-                ->when($budget->category_id, fn ($query) => $query->where('category_id', $budget->category_id))
-                ->sum('amount');
-            $remaining = BigDecimal::of($budget->amount)->minus((string) $spent);
+            $remaining = BigDecimal::of($budget->amount)->minus($spentByBudget[$budget->id] ?? '0.00');
             if ($remaining->isNegative()) {
                 $remaining = BigDecimal::of('0.00');
             }
             $remainingBudget = $remainingBudget->plus($remaining);
         }
 
+        $transactionsByDate = $transactions->groupBy(
+            fn ($transaction) => $transaction->transaction_date->toDateString(),
+        );
         $cashFlow = [];
         for ($day = 1; $day <= $end->day; $day++) {
             $date = $start->copy()->day($day);
-            $dayTransactions = $transactions->filter(fn ($item) => $item->transaction_date->isSameDay($date));
+            $dayTransactions = $transactionsByDate->get($date->toDateString(), collect());
             $cashFlow[] = [
                 'label' => $date->format('d'),
                 'income' => (float) $dayTransactions->where('type', 'income')->sum('amount'),
