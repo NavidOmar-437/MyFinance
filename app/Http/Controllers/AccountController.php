@@ -11,8 +11,12 @@ class AccountController extends Controller
 {
     public function index(Request $request)
     {
-        $accounts = Account::where('user_id', $request->user()->id)->latest()->get();
-        return view('accounts.index', compact('accounts'));
+        $userId = $request->user()->id;
+        $accounts = Account::where('user_id', $userId)->latest()->get();
+        $editing = $request->filled('edit')
+            ? Account::where('user_id', $userId)->findOrFail($request->integer('edit'))
+            : null;
+        return view('accounts.index', compact('accounts', 'editing'));
     }
 
     public function store(Request $request)

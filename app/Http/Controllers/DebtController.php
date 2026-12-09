@@ -37,6 +37,18 @@ class DebtController extends Controller
         return back()->with('success','Utang berhasil dihapus.');
     }
 
+    public function update(Request $request, Debt $debt)
+    {
+        abort_unless($debt->user_id === $request->user()->id, 403);
+        $debt->update($request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'interest_rate' => ['nullable', 'numeric', 'min:0'],
+            'minimum_payment' => ['nullable', 'numeric', 'decimal:0,2', 'min:0'],
+            'due_date' => ['nullable', 'date'],
+        ]));
+        return back()->with('success', 'Detail utang berhasil diperbarui.');
+    }
+
     public function pay(Request $request,Debt $debt)
     {
         abort_unless($debt->user_id===$request->user()->id,403);
@@ -67,8 +79,18 @@ class DebtController extends Controller
     public function updateBill(Request $request,Bill $bill)
     {
         abort_unless($bill->user_id===$request->user()->id,403);
-        $bill->update(['status'=>$request->validate(['status'=>['required','in:unpaid,paid,overdue']])['status']]);
-        return back()->with('success','Status tagihan diperbarui.');
+        $data = $request->validate([
+            'name' => ['sometimes', 'required', 'string', 'max:100'],
+            'amount' => ['sometimes', 'required', 'numeric', 'decimal:0,2', 'min:0.01'],
+            'due_date' => ['sometimes', 'required', 'date'],
+            'category' => ['sometimes', 'nullable', 'string', 'max:50'],
+            'status' => ['sometimes', 'required', 'in:unpaid,paid,overdue'],
+        ]);
+        if ($data === []) {
+            abort(422, 'Tidak ada perubahan tagihan yang dikirim.');
+        }
+        $bill->update($data);
+        return back()->with('success','Tagihan berhasil diperbarui.');
     }
 
     public function destroyBill(Request $request,Bill $bill)

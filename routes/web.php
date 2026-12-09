@@ -48,6 +48,7 @@ Route::middleware('auth')->group(function () {
     Route::resource('subscriptions', SubscriptionController::class)->only(['index','store','update','destroy']);
     Route::get('/debts-bills', [DebtController::class, 'index'])->name('debts-bills.index');
     Route::post('/debts', [DebtController::class, 'store'])->name('debts.store');
+    Route::patch('/debts/{debt}', [DebtController::class, 'update'])->name('debts.update');
     Route::delete('/debts/{debt}', [DebtController::class, 'destroy'])->name('debts.destroy');
     Route::post('/debts/{debt}/pay', [DebtController::class, 'pay'])->name('debts.pay');
     Route::post('/bills', [DebtController::class, 'storeBill'])->name('bills.store');
@@ -55,8 +56,10 @@ Route::middleware('auth')->group(function () {
     Route::delete('/bills/{bill}', [DebtController::class, 'destroyBill'])->name('bills.destroy');
     Route::get('/assets', [AssetController::class, 'index'])->name('assets.index');
     Route::post('/assets', [AssetController::class, 'storeAsset'])->name('assets.store');
+    Route::patch('/assets/{asset}', [AssetController::class, 'updateAsset'])->name('assets.update');
     Route::delete('/assets/{asset}', [AssetController::class, 'destroyAsset'])->name('assets.destroy');
     Route::post('/liabilities', [AssetController::class, 'storeLiability'])->name('liabilities.store');
+    Route::patch('/liabilities/{liability}', [AssetController::class, 'updateLiability'])->name('liabilities.update');
     Route::delete('/liabilities/{liability}', [AssetController::class, 'destroyLiability'])->name('liabilities.destroy');
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
     Route::get('/reports/pdf', [ReportController::class, 'pdf'])->name('reports.pdf');

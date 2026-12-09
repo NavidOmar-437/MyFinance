@@ -34,6 +34,7 @@
         .input,.select{width:100%;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:#171225;color:white;padding:11px 12px;outline:none}
         .input:focus,.select:focus{border-color:#7C3AED;box-shadow:0 0 0 3px rgba(124,58,237,.15)}
         .crud-form{display:grid;width:100%;max-width:720px;margin-inline:auto;gap:16px;min-width:0}.crud-form>div>label{display:block;color:#D1D5DB}.crud-form .input,.crud-form .select{min-height:44px}.crud-form textarea.input{min-height:96px}.crud-form>.btn,.crud-form>button{min-height:44px}
+        .crud-edit{min-width:0}.crud-edit>summary{cursor:pointer;color:#A78BFA;font-size:14px}.crud-edit[open]{flex:1 1 100%}
         .crud-filter{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.crud-filter>.input{flex:1 1 240px;min-width:0}.crud-filter>.select{flex:0 1 180px}
         .crud-inline-form{display:grid;width:100%;max-width:640px;margin-inline:auto;align-items:end;gap:10px;min-width:0}.crud-inline-form>.input,.crud-inline-form>.select{min-width:0}.crud-layout{align-items:start;min-width:0}
         .table-wrap{overflow-x:auto;min-width:0;border-radius:14px}.table{width:100%;border-collapse:collapse}.table th{text-align:left;color:#A9A5B5;background:rgba(255,255,255,.025);font-size:11px;text-transform:uppercase;letter-spacing:.04em;padding:13px 12px;white-space:nowrap}.table td{padding:14px 12px;border-top:1px solid rgba(255,255,255,.06);font-size:14px}.table tbody tr:hover td{background:rgba(255,255,255,.025)}

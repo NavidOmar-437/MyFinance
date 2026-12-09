@@ -31,6 +31,19 @@ class AssetController extends Controller
         return back()->with('success','Aset berhasil ditambahkan.');
     }
 
+    public function updateAsset(Request $request, Asset $asset)
+    {
+        abort_unless($asset->user_id === $request->user()->id, 403);
+        $asset->update($request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'type' => ['required', 'string', 'max:50'],
+            'value' => ['required', 'numeric', 'decimal:0,2', 'min:0'],
+            'valued_at' => ['nullable', 'date'],
+        ]));
+        $this->snapshot($request);
+        return back()->with('success', 'Aset berhasil diperbarui.');
+    }
+
     public function destroyAsset(Request $request,Asset $asset)
     {
         abort_unless($asset->user_id===$request->user()->id,403);
@@ -46,6 +59,19 @@ class AssetController extends Controller
         Liability::create($data);
         $this->snapshot($request);
         return back()->with('success','Liabilitas berhasil ditambahkan.');
+    }
+
+    public function updateLiability(Request $request, Liability $liability)
+    {
+        abort_unless($liability->user_id === $request->user()->id, 403);
+        $liability->update($request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'type' => ['required', 'string', 'max:50'],
+            'value' => ['required', 'numeric', 'decimal:0,2', 'min:0'],
+            'valued_at' => ['nullable', 'date'],
+        ]));
+        $this->snapshot($request);
+        return back()->with('success', 'Liabilitas berhasil diperbarui.');
     }
 
     public function destroyLiability(Request $request,Liability $liability)

@@ -10,10 +10,14 @@ class SubscriptionController extends Controller
 {
     public function index(Request $request)
     {
-        $subscriptions=Subscription::where('user_id',$request->user()->id)->latest()->get();
+        $userId = $request->user()->id;
+        $subscriptions=Subscription::where('user_id',$userId)->latest()->get();
         $monthly=$subscriptions->where('is_active',true)->sum(fn($item)=>(float)$item->amount*($item->period==='yearly'?1/12:($item->period==='weekly'?52/12:1)));
         $yearly=$monthly*12;
-        return view('subscriptions.index',compact('subscriptions','monthly','yearly'));
+        $editing = $request->filled('edit')
+            ? Subscription::where('user_id', $userId)->findOrFail($request->integer('edit'))
+            : null;
+        return view('subscriptions.index',compact('subscriptions','monthly','yearly','editing'));
     }
 
     public function store(Request $request)

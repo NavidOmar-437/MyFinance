@@ -20,7 +20,10 @@ class BudgetController extends Controller
             $budget->percentage = (float) $budget->amount > 0 ? round($budget->spent / (float) $budget->amount * 100, 1) : 0;
         });
         $categories = Category::where(fn ($q) => $q->whereNull('user_id')->orWhere('user_id', $userId))->where('type', 'expense')->get();
-        return view('budgets.index', compact('budgets', 'categories'));
+        $editing = $request->filled('edit')
+            ? Budget::where('user_id', $userId)->findOrFail($request->integer('edit'))
+            : null;
+        return view('budgets.index', compact('budgets', 'categories', 'editing'));
     }
 
     public function store(Request $request)

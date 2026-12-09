@@ -14,8 +14,12 @@ class SavingsGoalController extends Controller
 {
     public function index(Request $request)
     {
-        $goals = SavingsGoal::with('contributions')->where('user_id', $request->user()->id)->latest()->get();
-        return view('saving-goals.index', compact('goals'));
+        $userId = $request->user()->id;
+        $goals = SavingsGoal::where('user_id', $userId)->latest()->get();
+        $editing = $request->filled('edit')
+            ? SavingsGoal::where('user_id', $userId)->findOrFail($request->integer('edit'))
+            : null;
+        return view('saving-goals.index', compact('goals', 'editing'));
     }
 
     public function store(Request $request)

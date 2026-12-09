@@ -10,8 +10,12 @@ class CategoryController extends Controller
 {
     public function index(Request $request)
     {
-        $categories = Category::where(fn ($q) => $q->whereNull('user_id')->orWhere('user_id', $request->user()->id))->orderBy('type')->orderBy('name')->get();
-        return view('categories.index', compact('categories'));
+        $userId = $request->user()->id;
+        $categories = Category::where(fn ($q) => $q->whereNull('user_id')->orWhere('user_id', $userId))->orderBy('type')->orderBy('name')->get();
+        $editing = $request->filled('edit')
+            ? Category::where('user_id', $userId)->findOrFail($request->integer('edit'))
+            : null;
+        return view('categories.index', compact('categories', 'editing'));
     }
 
     public function store(Request $request)
